@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menuju Puncak — Menara Ostankino</title>
+<style>
+  :root{
+    --bg:#05060f;
+    --panel:#12142a;
+    --panel-2:#1b1e30;
+    --line: rgba(242,237,224,.10);
+
+    --dawn:#ff8a4c;
+    --dusk:#5c86c9;
+    --night:#1c2350;
+    --gold:#ffd678;
+    --flag:#fff0f4;
+    --heart:#e0435f;
+
+    --ink:#f2ede0;
+    --dim:#9a94b0;
+    --dim-2:#5c5876;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:radial-gradient(ellipse 900px 560px at 50% -6%, #1c2350 0%, var(--bg) 58%);
+    color:var(--ink);
+    font-family:'Courier New', monospace;
+    -webkit-font-smoothing:antialiased;
+  }
+  .serif{ font-family:Georgia, 'Iowan Old Style', serif; }
+  .wrap{ max-width:1040px; margin:0 auto; padding:0 24px; }
+
+  /* ---------- NAV ---------- */
+  nav.top{
+    position:sticky; top:0; z-index:60;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 24px;
+    background:rgba(5,6,15,.82);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{ display:flex; align-items:center; gap:9px; }
+  .brand-mark{ width:9px; height:16px; background:linear-gradient(180deg,var(--gold),var(--heart)); border-radius:2px; }
+  .brand-text{ font-size:12.5px; letter-spacing:.1em; }
+  .brand-sub{ display:none; }
+  @media(min-width:640px){ .brand-sub{ display:inline; font-size:10.5px; color:var(--dim-2); letter-spacing:.06em; margin-left:6px; } }
+
+  .burger{
+    width:40px; height:40px; border-radius:10px;
+    background:var(--panel); border:1px solid var(--line);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+    cursor:pointer; padding:0;
+  }
+  .burger span{ display:block; width:18px; height:2px; background:var(--ink); transition:transform .25s ease, opacity .25s ease; }
+  .burger.open span:nth-child(1){ transform:translateY(6px) rotate(45deg); }
+  .burger.open span:nth-child(2){ opacity:0; }
+  .burger.open span:nth-child(3){ transform:translateY(-6px) rotate(-45deg); }
+  .burger:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+
+  .menu-backdrop{ position:fixed; inset:0; background:rgba(5,6,15,.65); opacity:0; pointer-events:none; transition:opacity .3s ease; z-index:70; }
+  .menu-backdrop.show{ opacity:1; pointer-events:auto; }
+  .menu-panel{
+    position:fixed; top:0; right:0; bottom:0; z-index:80;
+    width:min(84vw,320px);
+    background:var(--panel);
+    border-left:1px solid var(--line);
+    padding:24px; display:flex; flex-direction:column;
+    transform:translateX(100%);
+    transition:transform .35s cubic-bezier(.2,.8,.2,1);
+  }
+  .menu-panel.show{ transform:translateX(0); }
+  .menu-close{ align-self:flex-end; width:36px;height:36px;border-radius:9px; background:transparent;border:1px solid var(--line);color:var(--ink); cursor:pointer; font-size:16px; }
+  .menu-links{ list-style:none; padding:0; margin:30px 0 0; display:flex; flex-direction:column; gap:4px; }
+  .menu-links a{ display:block; padding:12px 4px; color:var(--ink); text-decoration:none; font-weight:700; font-size:16px; border-bottom:1px solid var(--line); }
+  .menu-links a:hover{ color:var(--gold); }
+  .menu-foot{ margin-top:auto; color:var(--dim-2); font-size:10.5px; letter-spacing:.08em; }
+  @media (prefers-reduced-motion: reduce){ .menu-panel{ transition:none; } }
+
+  /* ---------- ASCENT RAIL — signature device: a literal vertical climb, matching the elevator track ---------- */
+  .rail-col{ position:relative; }
+  .rail-line{
+    position:absolute; left:20px; top:0; bottom:0; width:1px;
+    background:linear-gradient(180deg, var(--gold), var(--heart) 60%, transparent);
+    opacity:.35;
+  }
+  @media(max-width:680px){ .rail-line{ display:none; } }
+  .rail-dot{
+    position:absolute; left:16px; width:9px; height:9px; border-radius:50%;
+    background:var(--bg); border:2px solid var(--gold);
+  }
+  @media(max-width:680px){ .rail-dot{ display:none; } }
+
+  /* ---------- HERO ---------- */
+  header.hero{ padding:46px 24px 24px; text-align:center; }
+  .eyebrow{ letter-spacing:.3em; font-size:11px; color:var(--gold); text-transform:uppercase; }
+  h1.title{
+    font-family:Georgia, serif; font-weight:700;
+    font-size:clamp(28px,6vw,46px);
+    margin:14px auto 0; line-height:1.08; max-width:14ch;
+  }
+  .lede{ max-width:460px; margin:16px auto 0; color:var(--dim); font-size:14.5px; line-height:1.75; }
+
+  .tv-stage{
+    margin-top:32px; display:flex; flex-direction:column; align-items:center; gap:14px;
+    opacity:0; transform:translateY(24px);
+    animation: tv-in .8s cubic-bezier(.2,.8,.2,1) .15s forwards;
+  }
+  @keyframes tv-in{ to{ opacity:1; transform:translateY(0); } }
+  @media (prefers-reduced-motion: reduce){ .tv-stage{ animation:none; opacity:1; transform:none; } }
+
+  .tower-frame{
+    background:var(--panel-2); border:3px solid #33375a; border-radius:6px; padding:8px;
+    width:min(58vw, 260px);
+    box-shadow:0 18px 44px rgba(0,0,0,.55);
+  }
+  .tower-frame canvas{ display:block; width:100%; aspect-ratio:9/16; image-rendering:pixelated; background:#000; border-radius:2px; }
+
+  .scroll-cue{ margin-top:22px; font-size:11px; letter-spacing:.18em; color:var(--dim-2); text-transform:uppercase; text-decoration:none; display:inline-block; }
+
+  /* ---------- SECTION SHELL ---------- */
+  section{ padding:58px 24px; }
+  .section-inner{ max-width:1040px; margin:0 auto; }
+  .section-head{ text-align:center; margin-bottom:38px; }
+  .section-eyebrow{ font-size:11px; letter-spacing:.24em; color:var(--dim-2); text-transform:uppercase; }
+  .section-title{ font-family:Georgia, serif; font-size:clamp(21px,3.4vw,28px); margin:10px 0 0; }
+  .section-lede{ color:var(--dim); max-width:56ch; margin:12px auto 0; line-height:1.75; font-size:13.5px; }
+
+  hr.rule{ border:none; border-top:1px solid var(--line); max-width:1040px; margin:0 auto; }
+
+  .reveal{ opacity:0; transition:opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); }
+  .reveal.left{ transform:translateX(-36px); }
+  .reveal.right{ transform:translateX(36px); }
+  .reveal.up{ transform:translateY(28px); }
+  .reveal.is-visible{ opacity:1; transform:none; }
+  @media (prefers-reduced-motion: reduce){ .reveal{ transition:opacity .4s ease; transform:none !important; } }
+
+  /* ---------- VALUE ---------- */
+  .values{ display:grid; gap:16px; grid-template-columns:1fr; }
+  @media(min-width:760px){ .values{ grid-template-columns:repeat(3,1fr); } }
+  .value-card{ background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:24px 20px; }
+  .value-icon{ width:24px; height:24px; margin-bottom:14px; }
+  .value-title{ font-family:Georgia, serif; font-size:16px; margin:0 0 8px; }
+  .value-copy{ color:var(--dim); font-size:13px; line-height:1.7; margin:0; }
+  .value-copy b{ color:var(--gold); font-weight:600; }
+
+  /* ---------- TIMELINE (ascent) ---------- */
+  .ascent{ max-width:640px; margin:0 auto; }
+  .a-step{ position:relative; padding:0 0 34px 44px; }
+  .a-step:last-child{ padding-bottom:0; }
+  .a-step::before{
+    content:""; position:absolute; left:12px; top:2px; bottom:-2px; width:1px; background:var(--line);
+  }
+  .a-step:last-child::before{ display:none; }
+  .a-step::after{
+    content:""; position:absolute; left:8px; top:2px; width:9px; height:9px; border-radius:50%;
+    background:var(--bg); border:2px solid var(--gold);
+  }
+  .a-time{ font-size:11.5px; color:var(--gold); letter-spacing:.06em; }
+  .a-title{ font-family:Georgia, serif; font-size:16px; margin:6px 0 6px; }
+  .a-copy{ color:var(--dim); font-size:13px; line-height:1.7; margin:0; }
+
+  /* ---------- MOMEN (css-only keyframe swatches, no extra canvases) ---------- */
+  .moments{ display:grid; gap:14px; grid-template-columns:repeat(2,1fr); }
+  @media(min-width:640px){ .moments{ grid-template-columns:repeat(4,1fr); } }
+  .m-card{ background:var(--panel); border-radius:12px; padding:10px; text-align:center; }
+  .m-swatch{ aspect-ratio:9/16; border-radius:8px; position:relative; overflow:hidden; }
+  .m-swatch.dawn{ background:linear-gradient(180deg,#ff8a4c,#ffdca0 55%,#c9b98a); }
+  .m-swatch.mid{ background:linear-gradient(180deg,#5c86c9,#c9dcee 60%,#3a3f55); }
+  .m-swatch.night{ background:linear-gradient(180deg,#080b22,#1c2350 60%,#12132a); }
+  .m-swatch.flag{ background:linear-gradient(180deg,#080b22,#1c2350 55%,#12132a); }
+  .m-dot{ position:absolute; width:3px; height:3px; background:var(--gold); opacity:.8; border-radius:50%; }
+  .m-heart{ position:absolute; bottom:22%; left:50%; transform:translateX(-50%); width:12px; height:12px; }
+  .m-label{ margin-top:10px; font-size:11px; letter-spacing:.06em; color:var(--dim); }
+  .m-time{ font-size:10px; color:var(--dim-2); margin-top:2px; }
+
+  /* ---------- SPEC ---------- */
+  .spec{ background:var(--panel-2); border:1px dashed var(--line); border-radius:14px; padding:8px 0; max-width:600px; margin:0 auto; }
+  .spec-row{ display:flex; justify-content:space-between; gap:20px; padding:13px 20px; font-size:12.5px; }
+  .spec-row + .spec-row{ border-top:1px dashed var(--line); }
+  .spec-key{ color:var(--dim-2); }
+  .spec-val{ color:var(--ink); text-align:right; }
+
+  footer{ padding:44px 24px 64px; text-align:center; }
+  .foot-note{ font-size:11px; letter-spacing:.1em; color:var(--dim-2); }
+</style>
+</head>
+<body>
+
+  <nav class="top">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-text">OSTANKINO / ASCENT</span>
+      <span class="brand-sub">· canvas 2D · 0 dependensi</span>
+    </div>
+    <button class="burger" id="burgerBtn" aria-label="Buka menu" aria-expanded="false" aria-controls="menuPanel">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <div class="menu-backdrop" id="menuBackdrop"></div>
+  <aside class="menu-panel" id="menuPanel" aria-hidden="true">
+    <button class="menu-close" id="menuClose" aria-label="Tutup menu">✕</button>
+    <ul class="menu-links">
+      <li><a href="#value" data-nav>Kenapa Terasa Halus</a></li>
+      <li><a href="#perjalanan" data-nav>Jalur Pendakian</a></li>
+      <li><a href="#momen" data-nav>Empat Momen</a></li>
+      <li><a href="#spesifikasi" data-nav>Spesifikasi</a></li>
+    </ul>
+    <div class="menu-foot">OSTANKINO 540M · MOSKOW</div>
+  </aside>
+
+  <header class="hero">
+    <div class="eyebrow">Pixel Art Cerita · Loop Otomatis</div>
+    <h1 class="title">Menuju Puncak</h1>
+    <p class="lede">Satu lift, satu pasangan, dan satu bendera cinta di ujung 540 meter. Langit berpindah dari senja ke malam, salju turun, lalu semuanya memudar dan naik lagi dari awal — tanpa jahitan yang terlihat.</p>
+
+    <div class="tv-stage">
+      <div class="tower-frame">
+        <canvas id="c" width="180" height="320"></canvas>
+      </div>
+    </div>
+
+    <a class="scroll-cue" href="#value">↓ gulir untuk lihat mekanismenya</a>
+  </header>
+
+  <hr class="rule">
+
+  <!-- VALUE -->
+  <section id="value">
+    <div class="section-inner">
+      <div class="section-head reveal up">
+        <div class="section-eyebrow">Kenapa Ini Terasa Halus</div>
+        <h2 class="section-title">Bukan video — semuanya dihitung ulang tiap frame</h2>
+        <p class="section-lede">Tiga keputusan yang bikin animasi setinggi 540 meter ini tetap ringan di browser.</p>
+      </div>
+
+      <div class="values">
+        <div class="value-card reveal left">
+          <svg class="value-icon" viewBox="0 0 8 8" aria-hidden="true"><circle cx="4" cy="4" r="3.2" fill="none" stroke="var(--gold)" stroke-width="1"/><path d="M4 1.2 A2.8 2.8 0 0 1 4 6.8" fill="var(--gold)"/></svg>
+          <h3 class="value-title">Satu siklus, nol jahitan</h3>
+          <p class="value-copy">Naik, di puncak, lalu memudar — total <b>~24,9 detik</b> — ditutup fade-ke-hitam persis di akhir, jadi saat siklus mengulang dari nol, tidak ada lompatan yang kelihatan.</p>
+        </div>
+        <div class="value-card reveal up">
+          <svg class="value-icon" viewBox="0 0 8 8" aria-hidden="true"><rect x="0.5" y="0.5" width="7" height="3" fill="var(--dawn)"/><rect x="0.5" y="4.5" width="7" height="3" fill="var(--night)"/></svg>
+          <h3 class="value-title">Langit yang dihitung, bukan direkam</h3>
+          <p class="value-copy">Warna langit diinterpolasi lewat <b>lerpColor</b> dari palet senja ke palet malam berdasarkan progres 0–1 — bukan gradient asset atau video yang harus dimuat.</p>
+        </div>
+        <div class="value-card reveal right">
+          <svg class="value-icon" viewBox="0 0 8 8" aria-hidden="true"><rect x="1" y="1" width="6" height="6" fill="none" stroke="var(--heart)" stroke-width="1"/></svg>
+          <h3 class="value-title">180×320, tanpa aset gambar</h3>
+          <p class="value-copy">Kota, orang, bendera, hati, dan salju semuanya digambar dari primitif kanvas. Siluet gedung dibangun sekali lewat PRNG berbenih tetap, bukan digambar ulang tiap frame.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <!-- ASCENT TIMELINE -->
+  <section id="perjalanan">
+    <div class="section-inner">
+      <div class="section-head reveal up">
+        <div class="section-eyebrow">Jalur Pendakian</div>
+        <h2 class="section-title">Kronologi satu siklus, apa adanya</h2>
+        <p class="section-lede">Bukan urutan buatan — ini waktu asli dari konstanta <span style="color:var(--gold)">ASCEND</span>, <span style="color:var(--gold)">HOLD</span>, dan <span style="color:var(--gold)">FADE</span> di dalam kode.</p>
+      </div>
+
+      <div class="ascent">
+        <div class="a-step reveal left">
+          <div class="a-time">00:00</div>
+          <h3 class="a-title">Berangkat</h3>
+          <p class="a-copy">Lift mulai naik dari dasar menara. Progresnya dihaluskan dengan fungsi <em>ease</em> kuadratik, bukan kecepatan konstan.</p>
+        </div>
+        <div class="a-step reveal right">
+          <div class="a-time">00:17</div>
+          <h3 class="a-title">Tiba di dek observasi</h3>
+          <p class="a-copy">Pintu lift terbuka. Sepasang orang melangkah keluar sambil kamera perlahan zoom dan pan ke arah puncak.</p>
+        </div>
+        <div class="a-step reveal left">
+          <div class="a-time">00:18</div>
+          <h3 class="a-title">Bendera cinta terangkat</h3>
+          <p class="a-copy">Tiang naik perlahan, kain bendera bergoyang mengikuti angin virtual, dan lambang hati kecil muncul di sudutnya.</p>
+        </div>
+        <div class="a-step reveal right">
+          <div class="a-time">00:18–23</div>
+          <h3 class="a-title">Hati melayang</h3>
+          <p class="a-copy">Setiap 0,4 detik, satu hati pixel dilepas dari ujung bendera dan melayang ke atas sampai memudar habis.</p>
+        </div>
+        <div class="a-step reveal left">
+          <div class="a-time">00:23,5</div>
+          <h3 class="a-title">Memudar</h3>
+          <p class="a-copy">Layar menghitam sesaat sebelum siklus dimulai lagi dari 00:00 — kembali ke senja, tanpa lompatan yang terasa.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <!-- MOMENTS -->
+  <section id="momen">
+    <div class="section-inner">
+      <div class="section-head reveal up">
+        <div class="section-eyebrow">Empat Momen</div>
+        <h2 class="section-title">Sepotong langit dari tiap babak</h2>
+        <p class="section-lede">Bukan kanvas terpisah — ini cuplikan warna dari satu mesin gambar yang sama, di titik waktu yang berbeda.</p>
+      </div>
+
+      <div class="moments">
+        <div class="m-card reveal left">
+          <div class="m-swatch dawn"></div>
+          <div class="m-label">Berangkat</div>
+          <div class="m-time">00:00</div>
+        </div>
+        <div class="m-card reveal up">
+          <div class="m-swatch mid">
+            <span class="m-dot" style="top:20%;left:30%"></span>
+            <span class="m-dot" style="top:34%;left:62%"></span>
+          </div>
+          <div class="m-label">Menembus awan</div>
+          <div class="m-time">00:08</div>
+        </div>
+        <div class="m-card reveal up">
+          <div class="m-swatch night">
+            <span class="m-dot" style="top:70%;left:20%"></span>
+            <span class="m-dot" style="top:74%;left:35%"></span>
+            <span class="m-dot" style="top:68%;left:70%"></span>
+          </div>
+          <div class="m-label">Kota bertabur cahaya</div>
+          <div class="m-time">00:17</div>
+        </div>
+        <div class="m-card reveal right">
+          <div class="m-swatch flag">
+            <svg class="m-heart" viewBox="0 0 8 8"><path d="M4 6.6 L1.2 3.8 A1.6 1.6 0 0 1 4 2 A1.6 1.6 0 0 1 6.8 3.8 Z" fill="var(--heart)"/></svg>
+          </div>
+          <div class="m-label">Bendera &amp; hati</div>
+          <div class="m-time">00:19</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="rule">
+
+  <!-- SPEC -->
+  <section id="spesifikasi">
+    <div class="section-inner">
+      <div class="section-head reveal up">
+        <div class="section-eyebrow">Label Kaset</div>
+        <h2 class="section-title">Spesifikasi singkat</h2>
+      </div>
+      <div class="spec reveal up">
+        <div class="spec-row"><span class="spec-key">resolusi_asli</span><span class="spec-val">180 × 320 px</span></div>
+        <div class="spec-row"><span class="spec-key">durasi_siklus</span><span class="spec-val">~24,9 detik (17 + 6,5 + 1,4)</span></div>
+        <div class="spec-row"><span class="spec-key">partikel_salju</span><span class="spec-val">32</span></div>
+        <div class="spec-row"><span class="spec-key">bintang_malam</span><span class="spec-val">50</span></div>
+        <div class="spec-row"><span class="spec-key">siluet_gedung</span><span class="spec-val">PRNG berbenih tetap, dibangun sekali</span></div>
+        <div class="spec-row"><span class="spec-key">dependensi</span><span class="spec-val">0</span></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot-note">MENUJU PUNCAK · OSTANKINO 540M · DIBUAT DENGAN CANVAS 2D</div>
+  </footer>
+
+<script>
+(function(){
+  // ================= nav: hamburger, tampil di semua ukuran layar =================
+  var burgerBtn = document.getElementById('burgerBtn');
+  var menuPanel = document.getElementById('menuPanel');
+  var menuBackdrop = document.getElementById('menuBackdrop');
+  var menuClose = document.getElementById('menuClose');
+
+  function openMenu(){
+    burgerBtn.classList.add('open');
+    burgerBtn.setAttribute('aria-expanded','true');
+    menuPanel.classList.add('show');
+    menuBackdrop.classList.add('show');
+    menuPanel.setAttribute('aria-hidden','false');
+  }
+  function closeMenu(){
+    burgerBtn.classList.remove('open');
+    burgerBtn.setAttribute('aria-expanded','false');
+    menuPanel.classList.remove('show');
+    menuBackdrop.classList.remove('show');
+    menuPanel.setAttribute('aria-hidden','true');
+  }
+  burgerBtn.addEventListener('click', function(){
+    menuPanel.classList.contains('show') ? closeMenu() : openMenu();
+  });
+  menuClose.addEventListener('click', closeMenu);
+  menuBackdrop.addEventListener('click', closeMenu);
+  document.querySelectorAll('[data-nav]').forEach(function(a){ a.addEventListener('click', closeMenu); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeMenu(); });
+
+  // ================= scroll reveal =================
+  var revealEls = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry, i){
+        if (entry.isIntersecting){
+          entry.target.style.transitionDelay = (i % 3) * 90 + 'ms';
+          entry.target.classList.add('is-visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+    revealEls.forEach(function(el){ io.observe(el); });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add('is-visible'); });
+  }
+})();
+</script>
+
+<script>
+// ============ ANIMASI KANVAS ASLI (tidak diubah) ============
+// Semua digambar di kanvas beresolusi RENDAH (180x320) lalu diperbesar
+// oleh CSS dengan image-rendering:pixelated -> hasil pixel-art asli & hemat kalkulasi.
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+const W = canvas.width, H = canvas.height; // 180 x 320
+
+// ============ TIMING ============
+const ASCEND = 17000;
+const HOLD   = 6500;
+const FADE   = 1400;
+const CYCLE  = ASCEND + HOLD + FADE;
+
+function ease(t){ return t<0.5 ? 2*t*t : -1+(4-2*t)*t; }
+function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+function lerp(a,b,t){ return a+(b-a)*t; }
+function hexToRgb(h){ return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)]; }
+function rgbToHex(r,g,b){ return '#'+[r,g,b].map(v=>Math.round(clamp(v,0,255)).toString(16).padStart(2,'0')).join(''); }
+function lerpColor(c1,c2,t){ const a=hexToRgb(c1),b=hexToRgb(c2); return rgbToHex(lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t)); }
+
+// ============ GEOMETRI MENARA (skala kecil) ============
+const groundY   = H - 44;
+const shaftTopY = 50;
+const antennaTipY = 14;
+const centerX   = W/2;
+const baseHalfW = 26;
+const topHalfW  = 6;
+const discY     = shaftTopY + (groundY-shaftTopY)*0.30;
+const deckY     = shaftTopY + 8;
+const elevBottomY = groundY - 2;
+
+function towerHalfWidth(y){
+  const t = clamp((groundY-y)/(groundY-shaftTopY), 0, 1);
+  const k = Math.pow(t, 0.85);
+  return baseHalfW + (topHalfW-baseHalfW)*k;
+}
+
+// ============ WARNA LANGIT (flat, tanpa gradient mahal) ============
+const SKY_GROUND = ['#ff8a4c','#ffb877','#ffdca0'];
+const SKY_MID    = ['#5c86c9','#8fb3dd','#c9dcee'];
+const SKY_TOP    = ['#080b22','#1c2350','#3a2f5e'];
+function skyBand(prog, i){
+  if(prog<0.5) return lerpColor(SKY_GROUND[i], SKY_MID[i], prog/0.5);
+  return lerpColor(SKY_MID[i], SKY_TOP[i], (prog-0.5)/0.5);
+}
+
+// ============ PARTIKEL (sedikit, hemat) ============
+const stars=[];
+for(let i=0;i<50;i++) stars.push({x:Math.random()*W,y:Math.random()*150,ph:Math.random()*Math.PI*2});
+
+const snow=[];
+for(let i=0;i<32;i++) snow.push({x:Math.random()*W,y:Math.random()*H,spd:5+Math.random()*8,sway:Math.random()*Math.PI*2,depth:Math.random()});
+
+const cloudsFar=[{y:78,x:-30,spd:1.6,s:0.9},{y:170,x:90,spd:1.1,s:0.7},{y:230,x:-80,spd:0.9,s:1.0}];
+const cloudsNear=[{y:110,x:40,spd:3.4,s:1.2},{y:200,x:-50,spd:2.6,s:0.9}];
+
+const birds=[{y:95,x:-15,spd:14,ph:0},{y:80,x:70,spd:11,ph:2}];
+
+// ============ SILUET KOTA (dibangun sekali) ============
+const buildings=[];
+(function(){
+  let x=0, seed=5521;
+  function rnd(){ seed=(seed*9301+49297)%233280; return seed/233280; }
+  while(x<W){
+    const w=5+rnd()*9, h=9+rnd()*26;
+    const cols=Math.max(1,Math.floor(w/3)), rows=Math.max(1,Math.floor(h/4));
+    const lit=[];
+    for(let r=0;r<rows;r++) for(let c=0;c<cols;c++) if(rnd()<0.35) lit.push([c,r]);
+    buildings.push({x,w,h,lit});
+    x += w+1+rnd()*2;
+  }
+})();
+
+// ============ HATI PIXEL (bitmap kecil, bukan font) ============
+const HEART_BMP = [
+ ".11.11.",
+ "1111111",
+ "1111111",
+ ".11111.",
+ "..111..",
+ "...1...",
+];
+function drawPixelHeart(x,y,ps,color,alpha){
+  ctx.globalAlpha = alpha===undefined?1:alpha;
+  ctx.fillStyle = color;
+  for(let r=0;r<HEART_BMP.length;r++){
+    const row=HEART_BMP[r];
+    for(let c=0;c<row.length;c++){
+      if(row[c]==='1') ctx.fillRect(Math.round(x+c*ps), Math.round(y+r*ps), ps, ps);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+let hearts=[];
+function spawnHeart(x,y){
+  hearts.push({x,y, vy:-6-Math.random()*4, vx:(Math.random()-0.5)*2.5, life:0, maxLife:2+Math.random()});
+}
+
+// ============ SPRITE ORANG ============
+const PS = 2; // ukuran 1 pixel sprite (unit kanvas kecil)
+const maleRows=[
+ "..HHHH..",".HHHHHH.",
+ "..SSSS..","..SSSS..","..SSSS..","...SS...",
+ ".CCCCCC.","JJJJJJJJ","AJJJJJJA","AJJJJJJA",
+ ".JJJJJJ.",".PP.PP..",".PP.PP..",".BB.BB..",
+];
+const femaleRows=[
+ "..HHHH..",".HHHHHH.",
+ ".HSSSSH.","..SSSS..","..SSSS..","...SS...",
+ ".CCCCCC.","DDDDDDDD","ADDDDDDA","DDDDDDDD",
+ "DDDDDDDD","DDDDDDDD",".BB.BB..",".BB.BB..",
+];
+function personPalette(g,nightAmt){
+  if(g==='m'){
+    return {
+      H:lerpColor('#3b2b20','#241a14',nightAmt), S:lerpColor('#f1c27d','#c99a63',nightAmt),
+      J:lerpColor('#2e4057','#202c3d',nightAmt), A:lerpColor('#25344a','#182231',nightAmt),
+      P:lerpColor('#22303f','#161e28',nightAmt), B:'#141414', C:lerpColor('#7f8fa6','#54617a',nightAmt)
+    };
+  }
+  return {
+    H:lerpColor('#7a3b2b','#4d2419',nightAmt), S:lerpColor('#f3caa0','#c9a077',nightAmt),
+    D:lerpColor('#8c2f39','#5c1e26',nightAmt), A:lerpColor('#732732','#481920',nightAmt),
+    B:'#141414', C:lerpColor('#c9435f','#8c2c40',nightAmt)
+  };
+}
+function drawPerson(rows, originX, originY, gender, t, nightAmt, windAmt){
+  const pal = personPalette(gender, nightAmt);
+  const bob = Math.sin(t*2+(gender==='m'?0:1.4))*0.6;
+  const sway = Math.sin(t*1.3+(gender==='m'?0:2.1))*0.8;
+  for(let r=0;r<rows.length;r++){
+    const row=rows[r];
+    for(let c=0;c<row.length;c++){
+      const ch=row[c];
+      if(ch==='.') continue;
+      const color=pal[ch];
+      if(!color) continue;
+      let dx=c*PS;
+      if(ch==='A') dx += sway*(c<row.length/2?-0.4:0.4);
+      ctx.fillStyle=color;
+      ctx.fillRect(Math.round(originX+dx), Math.round(originY+r*PS+bob), PS, PS);
+    }
+  }
+  // syal: beberapa blok pixel bergoyang (bukan kurva halus, tetap gaya pixel)
+  const sx = originX + 5*PS, sy = originY + 7*PS + bob;
+  const gust = 0.6+windAmt;
+  ctx.fillStyle = pal.C;
+  for(let i=0;i<3;i++){
+    const off = Math.sin(t*3.4*gust + i*0.8 + (gender==='m'?0:1))*2*gust;
+    ctx.fillRect(Math.round(sx+i*PS*1.4), Math.round(sy+off+i*0.4), PS, PS);
+  }
+}
+
+// ============ MENARA ============
+function drawTower(nightAmt, sunOnLeft){
+  const cBaseA = lerpColor('#d4cdbf','#6d6b82', nightAmt);
+  const cBaseB = lerpColor('#a89f8d','#3f3d55', nightAmt);
+  const light  = lerpColor('#efe6d2','#8b89a6', nightAmt);
+  const shadow = lerpColor('#8f8879','#26243a', nightAmt);
+  const steps = 14;
+  for(let i=0;i<steps;i++){
+    const y0=groundY-(groundY-shaftTopY)*(i/steps);
+    const y1=groundY-(groundY-shaftTopY)*((i+1)/steps);
+    const hw0=towerHalfWidth(y0), hw1=towerHalfWidth(y1);
+    const base = (i%2===0)?cBaseA:cBaseB;
+    ctx.fillStyle = sunOnLeft? light : base;
+    ctx.beginPath();
+    ctx.moveTo(centerX-hw0,y0); ctx.lineTo(centerX,y0);
+    ctx.lineTo(centerX,y1); ctx.lineTo(centerX-hw1,y1);
+    ctx.closePath(); ctx.fill();
+
+    ctx.fillStyle = sunOnLeft? shadow : base;
+    ctx.beginPath();
+    ctx.moveTo(centerX,y0); ctx.lineTo(centerX+hw0,y0);
+    ctx.lineTo(centerX+hw1,y1); ctx.lineTo(centerX,y1);
+    ctx.closePath(); ctx.fill();
+
+    if(nightAmt>0.3 && i%3===0){
+      ctx.fillStyle = `rgba(255,205,120,${0.6*(nightAmt-0.3)/0.7})`;
+      ctx.fillRect(centerX-hw0*0.5, (y0+y1)/2, 1, 1);
+      ctx.fillRect(centerX+hw0*0.4, (y0+y1)/2, 1, 1);
+    }
+  }
+
+  const legSpread = baseHalfW+10;
+  ctx.fillStyle = shadow;
+  [-1,1].forEach(dir=>{
+    ctx.beginPath();
+    ctx.moveTo(centerX+dir*baseHalfW, groundY-14);
+    ctx.lineTo(centerX+dir*legSpread, H-8);
+    ctx.lineTo(centerX+dir*(legSpread-4), H-8);
+    ctx.lineTo(centerX+dir*(baseHalfW-3), groundY-14);
+    ctx.closePath(); ctx.fill();
+  });
+
+  const discHW = towerHalfWidth(discY)+7;
+  ctx.fillStyle = lerpColor('#e2d3a8','#8b7fa0', nightAmt);
+  ctx.beginPath(); ctx.ellipse(centerX, discY, discHW, 4.5, 0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = lerpColor('#b8a679','#5f5678', nightAmt);
+  ctx.fillRect(centerX-discHW, discY-2, discHW*2, 2.4);
+  if(nightAmt>0.15){
+    ctx.fillStyle = `rgba(255,214,120,${0.6*nightAmt})`;
+    for(let i=-2;i<=2;i++) ctx.fillRect(centerX+i*4, discY-1, 1, 1);
+  }
+
+  const deckHW = towerHalfWidth(deckY)+5;
+  ctx.fillStyle = cBaseA;
+  ctx.fillRect(centerX-deckHW, deckY, deckHW*2, 2.4);
+
+  ctx.strokeStyle = shadow; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(centerX, shaftTopY); ctx.lineTo(centerX, antennaTipY); ctx.stroke();
+  ctx.lineWidth=1;
+  ctx.beginPath();
+  ctx.moveTo(centerX-3, shaftTopY+3); ctx.lineTo(centerX, antennaTipY+6);
+  ctx.moveTo(centerX+3, shaftTopY+3); ctx.lineTo(centerX, antennaTipY+6);
+  ctx.stroke();
+
+  if(Math.sin(performance.now()/300) > 0.2){
+    ctx.fillStyle='#ff3b3b';
+    ctx.fillRect(centerX-1, antennaTipY-1, 2, 2);
+  }
+}
+
+// ============ ELEVATOR ============
+function elevatorX(y){ return centerX + towerHalfWidth(y) + 7; }
+
+function drawTrack(nightAmt){
+  ctx.strokeStyle = lerpColor('#8f8878','#34324a', nightAmt);
+  ctx.lineWidth=1;
+  ctx.beginPath();
+  for(let y=elevBottomY;y>=deckY;y-=6){
+    const x=elevatorX(y);
+    if(y===elevBottomY) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+}
+
+function drawElevator(progress, t, doorsOpen, showPeople, nightAmt, windAmt){
+  const y = lerp(elevBottomY, deckY, progress);
+  const x = elevatorX(y);
+  const boxW=13, boxH=16;
+
+  ctx.strokeStyle='rgba(15,15,25,0.6)'; ctx.lineWidth=0.7;
+  ctx.beginPath(); ctx.moveTo(x, deckY-2); ctx.lineTo(x, y-boxH/2); ctx.stroke();
+
+  ctx.fillStyle='rgba(200,220,245,0.28)';
+  ctx.fillRect(x-boxW/2, y-boxH/2, boxW, boxH);
+  ctx.strokeStyle='#d7e3f0'; ctx.lineWidth=0.8;
+  ctx.strokeRect(x-boxW/2, y-boxH/2, boxW, boxH);
+
+  const doorGap = doorsOpen?6:0;
+  ctx.fillStyle='rgba(110,140,180,0.35)';
+  ctx.fillRect(x-boxW/2, y-boxH/2, boxW/2-doorGap/2, boxH);
+  ctx.fillRect(x+doorGap/2, y-boxH/2, boxW/2-doorGap/2, boxH);
+
+  if(showPeople){
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x-boxW/2+1, y-boxH/2+1, boxW-2, boxH-2);
+    ctx.clip();
+    drawPerson(maleRows,   x-boxW/2,   y-boxH/2+4, 'm', t, nightAmt, windAmt);
+    drawPerson(femaleRows, x-boxW/2+7, y-boxH/2+4, 'f', t, nightAmt, windAmt);
+    ctx.restore();
+  }
+}
+
+// ============ ADEGAN PUNCAK: BENDERA CINTA ============
+function drawTopScene(t, holdT, nightAmt, windAmt){
+  const stepOut = clamp(holdT/1.4,0,1);
+  const raise   = clamp((holdT-0.8)/1.2,0,1);
+  const deckHW = towerHalfWidth(deckY)+5;
+  const standY = deckY-2;
+  const startX = elevatorX(deckY);
+  const endX   = centerX-3;
+  const cx = lerp(startX, endX, ease(stepOut));
+
+  ctx.strokeStyle='#1b1b24'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(centerX-deckHW, deckY-5); ctx.lineTo(centerX+deckHW, deckY-5); ctx.stroke();
+
+  const poleBaseX = cx+9;
+  const poleBottomY = standY-2;
+  const poleTopY = poleBottomY - lerp(4,19, ease(raise));
+  ctx.strokeStyle='#5a4632'; ctx.lineWidth=1.4;
+  ctx.beginPath(); ctx.moveTo(poleBaseX, poleBottomY); ctx.lineTo(poleBaseX, poleTopY); ctx.stroke();
+
+  if(raise>0.05){
+    const flagW=13, flagH=8, segs=5;
+    const gust = 1+windAmt*1.4;
+    ctx.beginPath();
+    for(let i=0;i<=segs;i++){
+      const fx=poleBaseX+(i/segs)*flagW;
+      const wob=Math.sin(t*4.4*gust+i*0.7)*1.6*(i/segs)*gust;
+      const fy=poleTopY+wob;
+      if(i===0) ctx.moveTo(fx,fy); else ctx.lineTo(fx,fy);
+    }
+    for(let i=segs;i>=0;i--){
+      const fx=poleBaseX+(i/segs)*flagW;
+      const wob=Math.sin(t*4.4*gust+i*0.7+1.1)*1.6*(i/segs)*gust;
+      ctx.lineTo(fx, poleTopY+flagH+wob);
+    }
+    ctx.closePath();
+    ctx.globalAlpha = Math.min(1, raise*1.6);
+    ctx.fillStyle = '#fff0f4';
+    ctx.fill();
+    ctx.strokeStyle='#e39aae'; ctx.lineWidth=0.6; ctx.stroke();
+    ctx.globalAlpha=1;
+
+    drawPixelHeart(poleBaseX+flagW*0.28, poleTopY+flagH*0.18, 1.1, '#e0435f', Math.min(1,raise*1.6));
+  }
+
+  drawPerson(maleRows,   cx-16, standY-30, 'm', t, nightAmt, windAmt);
+  drawPerson(femaleRows, cx-4,  standY-30, 'f', t, nightAmt, windAmt);
+  if(raise>0.1){
+    ctx.strokeStyle='#2e4057'; ctx.lineWidth=1;
+    ctx.beginPath();
+    ctx.moveTo(cx-4+8, standY-14);
+    ctx.lineTo(poleBaseX, poleBottomY-3);
+    ctx.stroke();
+  }
+}
+
+// ============ LANGIT & BENDA LANGIT ============
+function drawSky(prog){
+  ctx.fillStyle = skyBand(prog,0); ctx.fillRect(0,0,W,H*0.4);
+  ctx.fillStyle = skyBand(prog,1); ctx.fillRect(0,H*0.4,W,H*0.25);
+  ctx.fillStyle = skyBand(prog,2); ctx.fillRect(0,H*0.65,W,H*0.35);
+
+  if(prog>0.55){
+    const a = Math.min(1,(prog-0.55)/0.4);
+    ctx.fillStyle = `rgba(255,255,255,${a})`;
+    stars.forEach(s=>{
+      if(Math.sin(performance.now()/500+s.ph) > 0) ctx.fillRect(s.x, s.y, 1, 1);
+    });
+  }
+}
+function sunMoonPos(prog){
+  return { x: lerp(24, W-24, prog), y: lerp(H*0.58, H*0.13, Math.sin(prog*Math.PI*0.92)) };
+}
+function drawCelestial(prog){
+  const {x,y} = sunMoonPos(prog);
+  if(prog<0.65){
+    const a = clamp(1-(prog-0.35)/0.3,0,1);
+    ctx.fillStyle=`rgba(255,200,130,${0.18*a})`;
+    ctx.beginPath(); ctx.arc(x,y,10,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle=`rgba(255,222,160,${a})`;
+    ctx.beginPath(); ctx.arc(x,y,5.5,0,Math.PI*2); ctx.fill();
+  }
+  if(prog>0.45){
+    const a = clamp((prog-0.45)/0.35,0,1);
+    ctx.fillStyle=`rgba(210,220,255,${0.14*a})`;
+    ctx.beginPath(); ctx.arc(x,y,9,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle=`rgba(228,232,246,${a})`;
+    ctx.beginPath(); ctx.arc(x,y,4.6,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle=`rgba(18,20,38,${a})`;
+    ctx.beginPath(); ctx.arc(x+1.6,y-1,4,0,Math.PI*2); ctx.fill();
+  }
+  return x;
+}
+
+function puffCloud(x,y,s){
+  const parts=[[0,0,5],[4,-1,3.6],[-4,-1,3.2],[7,0.6,2.4]];
+  parts.forEach(p=>{ ctx.beginPath(); ctx.ellipse(x+p[0]*s,y+p[1]*s,p[2]*s,p[2]*0.65*s,0,0,Math.PI*2); ctx.fill(); });
+}
+function drawClouds(dt, prog){
+  cloudsFar.forEach(c=>{
+    c.x+=c.spd*dt*10; if(c.x>W+30) c.x=-30;
+    ctx.fillStyle=`rgba(255,255,255,${Math.max(0.12,0.5-prog*0.35)})`;
+    puffCloud(c.x,c.y,c.s);
+  });
+  cloudsNear.forEach(c=>{
+    c.x+=c.spd*dt*10; if(c.x>W+40) c.x=-40;
+    ctx.fillStyle=`rgba(255,255,255,${Math.max(0.18,0.8-prog*0.5)})`;
+    puffCloud(c.x,c.y,c.s);
+  });
+}
+
+function drawBirds(dt, prog){
+  if(prog>0.5) return;
+  ctx.strokeStyle=`rgba(25,25,35,${0.7*(1-prog*1.7)})`;
+  ctx.lineWidth=0.8;
+  birds.forEach(b=>{
+    b.x+=b.spd*dt; if(b.x>W+10) b.x=-10;
+    const flap=Math.sin(performance.now()/120+b.ph)*2;
+    ctx.beginPath();
+    ctx.moveTo(b.x-2.5,b.y+flap); ctx.lineTo(b.x,b.y-1.2); ctx.lineTo(b.x+2.5,b.y+flap);
+    ctx.stroke();
+  });
+}
+
+function drawCitySkyline(nightAmt){
+  buildings.forEach(b=>{
+    ctx.fillStyle = lerpColor('#948e97','#100f19', nightAmt);
+    ctx.fillRect(b.x, groundY-b.h, b.w, b.h);
+    if(nightAmt>0.2){
+      ctx.fillStyle=`rgba(255,200,110,${nightAmt*0.9})`;
+      b.lit.forEach(([c,r])=>{
+        ctx.fillRect(b.x+1+c*3, groundY-b.h+2+r*4, 1, 1.4);
+      });
+    }
+  });
+  ctx.fillStyle = lerpColor('#5a5750','#0a0a12', nightAmt);
+  ctx.fillRect(0, groundY, W, H-groundY);
+}
+
+function drawSnow(dt, prog){
+  const amt = clamp(prog*1.2, 0.1, 1);
+  ctx.fillStyle = `rgba(255,255,255,${0.6*amt})`;
+  snow.forEach(s=>{
+    s.y += s.spd*dt*(0.5+s.depth);
+    s.x += Math.sin(performance.now()/1000+s.sway)*0.15;
+    if(s.y>H){ s.y=-3; s.x=Math.random()*W; }
+    ctx.fillRect(Math.round(s.x), Math.round(s.y), 1, 1);
+  });
+}
+
+function drawHearts(dt){
+  hearts = hearts.filter(h=>h.life<h.maxLife);
+  hearts.forEach(h=>{
+    h.life+=dt; h.x+=h.vx*dt; h.y+=h.vy*dt;
+    const a = 1-h.life/h.maxLife;
+    drawPixelHeart(h.x, h.y, 0.8, '#ff6e8c', Math.max(0,a));
+  });
+}
+
+// vignette pixel-art: hanya kotak solid gelap di pojok, murah & tetap bergaya blocky
+function drawVignette(){
+  ctx.fillStyle='rgba(0,0,0,0.35)';
+  ctx.fillRect(0,0,W,6); ctx.fillRect(0,H-6,W,6);
+  ctx.fillRect(0,0,10,H); ctx.fillRect(W-10,0,10,H);
+}
+
+// ============ LOOP UTAMA ============
+let last = performance.now();
+let heartTimer = 0;
+
+function frame(now){
+  const dt = Math.min(0.05, (now-last)/1000);
+  last = now;
+  const tGlobal = now/1000;
+
+  const cyclePos = now % CYCLE;
+  let progress, phase, doorsOpen=false, holdT=0;
+  if(cyclePos < ASCEND){
+    phase='ascend'; progress=ease(cyclePos/ASCEND);
+  } else if(cyclePos < ASCEND+HOLD){
+    phase='hold'; progress=1; doorsOpen=true; holdT=(cyclePos-ASCEND)/1000;
+  } else {
+    phase='fade'; progress=1;
+  }
+
+  const nightAmt = clamp(progress*1.05,0,1);
+  const windAmt = 0.4+0.6*progress;
+  const stepOut = phase==='hold' ? clamp(holdT/1.4,0,1) : 0;
+  const raise   = phase==='hold' ? clamp((holdT-0.8)/1.2,0,1) : 0;
+
+  ctx.clearRect(0,0,W,H);
+
+  const zoom = lerp(1.0, 1.1, progress);
+  const focusY = lerp(H*0.62, H*0.34, progress);
+  ctx.save();
+  ctx.translate(W/2, H/2);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-(W/2), -(H/2));
+  ctx.translate(0, (H*0.5-focusY)*0.3);
+
+  drawSky(progress);
+  const sunX = drawCelestial(progress);
+  drawClouds(dt, progress);
+  drawCitySkyline(nightAmt);
+  drawBirds(dt, progress);
+  drawTower(nightAmt, sunX < centerX);
+  drawTrack(nightAmt);
+  drawElevator(progress, tGlobal, doorsOpen, !(phase==='hold' && stepOut>0.15), nightAmt, windAmt);
+  if(phase==='hold') drawTopScene(tGlobal, holdT, nightAmt, windAmt);
+  drawSnow(dt, progress);
+
+  if(phase==='hold' && raise>0.15){
+    heartTimer+=dt;
+    if(heartTimer>0.4){
+      heartTimer=0;
+      spawnHeart(centerX-3+9+(Math.random()-0.5)*3, deckY-20);
+    }
+  }
+  drawHearts(dt);
+
+  ctx.restore();
+  drawVignette();
+
+  ctx.fillStyle='rgba(232,226,208,0.9)';
+  ctx.font='6px monospace';
+  let label = phase==='ascend' ? 'Menaiki menara...'
+    : phase==='hold' ? (raise>0.15 ? 'Di puncak - bendera cinta' : 'Tiba di puncak...')
+    : 'Kembali ke dasar...';
+  ctx.fillText(label, 8, 12);
+  ctx.fillStyle='rgba(232,226,208,0.5)';
+  ctx.font='5px monospace';
+  ctx.fillText('OSTANKINO 540M', 8, H-6);
+
+  if(phase==='fade'){
+    const fp=(cyclePos-(ASCEND+HOLD))/FADE;
+    const a = fp<0.5?fp*2:(1-fp)*2;
+    ctx.fillStyle=`rgba(0,0,0,${a})`;
+    ctx.fillRect(0,0,W,H);
+  }
+  
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
